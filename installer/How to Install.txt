@@ -1,0 +1,140 @@
+TAPWISE — HOW TO INSTALL
+========================
+
+Requirements
+------------
+• An Apple silicon MacBook (M1 or later). Desktop Macs and Intel Macs have no motion sensor.
+• macOS 14 Sonoma or later.
+
+Install
+-------
+1. Double-click Tapwise-2.0.pkg and follow the steps.
+   Tapwise is installed in /Applications and opens automatically.
+2. Look for the hand icon in your menu bar. The Get Started window opens on first launch.
+3. Click "Open Settings" next to Allow Accessibility, then switch Tapwise ON in
+   System Settings → Privacy & Security → Accessibility.
+4. Go to Calibration and click Start (about 20 seconds).
+5. Double-tap the palm rest beside your trackpad. That's it.
+
+If macOS blocks the installer
+------------------------------
+This build isn't notarized by Apple yet, so macOS may say it "can't be opened".
+• Right-click (or Control-click) the .pkg → Open → Open.
+• Or go to System Settings → Privacy & Security, scroll down and click "Open Anyway".
+• Or run this in Terminal (change the path if the file is somewhere else):
+
+    xattr -dr com.apple.quarantine ~/Downloads/Tapwise-2.0.pkg
+
+If the app itself is blocked after installing:
+
+    xattr -dr com.apple.quarantine /Applications/Tapwise.app
+
+Taps aren't recognized
+----------------------
+• Open Settings → Calibration and watch the LIVE graph while you tap. Bars should jump
+  above the dashed line. If they don't, move the Tap strength slider toward "Light"
+  or run the calibration again.
+• Tap the palm rest or the area beside the trackpad, firmly but gently, with a fingertip.
+• Make sure Tapwise isn't paused (menu bar icon looks faded when it's paused or off).
+• Taps that happen while you type or click are ignored on purpose. Turn this off in
+  Settings → General → "Ignore taps while typing" if you prefer.
+
+Actions don't do anything (but the confirmation appears)
+--------------------------------------------------------
+Accessibility access is missing or out of date. This often happens after reinstalling
+or updating, because macOS ties the permission to the exact app build.
+1. Quit Tapwise.
+2. Reset its permission in Terminal:
+
+    tccutil reset Accessibility app.tapwise.Tapwise
+
+3. Open Tapwise again and allow Accessibility when asked
+   (System Settings → Privacy & Security → Accessibility → Tapwise ON).
+
+Gestures (version 2.0)
+----------------------
+• Single, double, and triple tap: assign each in Settings → Gestures.
+• Left / right double tap (beta): teach it first in Settings → Calibration → "Left and right taps".
+  Some Macs and surfaces can't tell the sides apart; Tapwise tells you if so.
+• Tap and hold (beta): tap firmly and keep pressing for half a second. Works best on your lap or a
+  soft surface. Adjust "Tap and hold sensitivity" in Calibration.
+• Knock pattern: Settings → Gestures → Knock pattern → Record Rhythm, then tap 3–6 times.
+• Profiles: switch from the menu bar, on a schedule, or with your Focus (Settings → Profiles).
+• Per-app actions: Settings → Gestures → Add App… makes a gesture do something different in that app.
+
+Specific actions
+----------------
+• Toggle Focus: create a Shortcut in the Shortcuts app named "Toggle Focus" that uses
+  the "Set Focus" action (Do Not Disturb → Toggle), or pick any Shortcut in Tapwise.
+• Empty Trash: macOS asks once for permission to control Finder. Click OK.
+  If you clicked Don't Allow, reset it with:
+
+    tccutil reset AppleEvents app.tapwise.Tapwise
+
+• Previous / Next Space: needs the "Move left/right a space" shortcuts switched on in
+  System Settings → Keyboard → Keyboard Shortcuts → Mission Control.
+• Screenshots: use the system shortcuts (⇧⌘3, ⇧⌘4, ⌃⇧⌘3). If you've changed or turned
+  those off in Keyboard Shortcuts → Screenshots, switch them back on.
+• Apple Intelligence (Summarize screen, Translate, Proofread): needs macOS 26 or later with
+  Apple Intelligence turned on. Summarize also needs Screen Recording:
+  System Settings → Privacy & Security → Screen & System Audio Recording → Tapwise ON.
+  If you said no earlier, reset it and try again:
+
+    tccutil reset ScreenCapture app.tapwise.Tapwise
+
+• Start dictation: set System Settings → Keyboard → Dictation → Shortcut to
+  "Press Control Key Twice".
+• Run a Home scene: make a Shortcut with "Control My Home" in the Shortcuts app, then pick it.
+• Alfred: add an External Trigger to your workflow; Alfred's Powerpack is required.
+• Profiles that follow your Focus: either give Tapwise Full Disk Access
+  (System Settings → Privacy & Security → Full Disk Access → Tapwise ON), or create a
+  Shortcuts automation: Automation → New → Focus → choose a Focus → Open URL →
+  tapwise://profile/Work (use your profile's name).
+• Current weather: uses your approximate location from the internet. Set a city in
+  Settings → General → Weather location for a specific place.
+
+Widget and Control Center
+-------------------------
+• Widget: right-click the desktop → Edit Widgets → search "Tapwise". Click it to turn Tapwise
+  on or off. The medium size switches profiles.
+  If it doesn't appear, open Tapwise once, then run:
+
+    pluginkit -e use -i app.tapwise.Tapwise.Widget
+
+• Control Center (macOS 26 or later): open Control Center → Edit Controls → add "Tapwise".
+
+Links for Shortcuts, Raycast, Alfred, or Stream Deck
+----------------------------------------------------
+    tapwise://toggle               turn on or off
+    tapwise://pause?minutes=30     pause for 30 minutes
+    tapwise://resume               resume
+    tapwise://profile/Work         switch profile
+    tapwise://trigger/doubleTap    run the double-tap action
+
+Sync and backup
+---------------
+Settings → Sync & Backup: export/import a settings file, or sync profiles through iCloud Drive
+(iCloud Drive/Tapwise). Calibration stays on each Mac.
+
+Start at login
+--------------
+Settings → General → "Open at login".
+
+Uninstall
+---------
+1. Quit Tapwise from its menu bar panel.
+2. Run in Terminal:
+
+    rm -rf /Applications/Tapwise.app
+    defaults delete app.tapwise.Tapwise
+    rm -rf ~/Library/Application\ Support/Tapwise
+    tccutil reset All app.tapwise.Tapwise
+
+Build from source
+-----------------
+Needs Xcode installed (the Command Line Tools alone can't build the SwiftUI views on macOS 27).
+
+    cd Tapwise
+    ./scripts/make-signing.sh         # once: keeps permissions across rebuilds
+    ./scripts/build-app.sh            # → build/Tapwise.app
+    ./scripts/make-installer.sh       # → build/Tapwise-2.0.pkg

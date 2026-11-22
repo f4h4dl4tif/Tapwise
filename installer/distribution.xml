@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>Tapwise</title>
+    <organization>app.tapwise</organization>
+    <welcome file="welcome.html" mime-type="text/html"/>
+    <conclusion file="conclusion.html" mime-type="text/html"/>
+    <options customize="never" require-scripts="false" hostArchitectures="arm64"/>
+    <domains enable_localSystem="true" enable_currentUserHome="false" enable_anywhere="false"/>
+    <volume-check>
+        <allowed-os-versions>
+            <os-version min="14.0"/>
+        </allowed-os-versions>
+    </volume-check>
+    <choices-outline>
+        <line choice="default">
+            <line choice="app.tapwise.Tapwise"/>
+        </line>
+    </choices-outline>
+    <choice id="default"/>
+    <choice id="app.tapwise.Tapwise" visible="false">
+        <pkg-ref id="app.tapwise.Tapwise"/>
+    </choice>
+    <pkg-ref id="app.tapwise.Tapwise" version="__VERSION__" onConclusion="none">Tapwise-component.pkg</pkg-ref>
+</installer-gui-script>
