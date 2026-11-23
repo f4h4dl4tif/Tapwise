@@ -67,13 +67,45 @@ extension ActionKind {
 struct PillButtonStyle: ButtonStyle {
     var prominent = true
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 13, weight: .semibold))
-            .padding(.horizontal, 16).padding(.vertical, 7)
-            .foregroundStyle(prominent ? Color.white : Color.accentColor)
-            .background(Capsule().fill(prominent ? Color.accentColor : Color.accentColor.opacity(0.12)))
-            .opacity(configuration.isPressed ? 0.75 : 1)
-            .contentShape(Capsule())
+        PillBody(label: configuration.label, prominent: prominent, pressed: configuration.isPressed)
+    }
+
+    private struct PillBody<L: View>: View {
+        let label: L
+        let prominent: Bool
+        let pressed: Bool
+        @ObservedObject private var state = AppState.shared
+        var body: some View {
+            let base = label
+                .font(.system(size: 13, weight: .semibold))
+                .padding(.horizontal, 16).padding(.vertical, 7)
+                .foregroundStyle(prominent ? Color.white : Color.accentColor)
+            if state.useGlass, #available(macOS 26, *) {
+                // Liquid Glass capsule: accent-tinted when prominent, clear otherwise.
+                base
+                    .glassEffect(prominent ? .regular.tint(.accentColor).interactive() : .regular.interactive(), in: Capsule())
+                    .opacity(pressed ? 0.85 : 1)
+                    .contentShape(Capsule())
+            } else {
+                base
+                    .background(Capsule().fill(prominent ? Color.accentColor : Color.accentColor.opacity(0.12)))
+                    .opacity(pressed ? 0.75 : 1)
+                    .contentShape(Capsule())
+            }
+        }
+    }
+}
+
+// MARK: - Liquid Glass (macOS 26+)
+
+enum GlassTheme {
+    static var available: Bool { if #available(macOS 26, *) { return true } else { return false } }
+}
+
+extension View {
+    /// Draws Liquid Glass in `shape` when `on` (and on macOS 26+); otherwise leaves the view unchanged.
+    @ViewBuilder func glassSurface<S: Shape>(_ on: Bool, in shape: S) -> some View {
+        if on, #available(macOS 26, *) { self.glassEffect(.regular, in: shape) } else { self }
     }
 }
 

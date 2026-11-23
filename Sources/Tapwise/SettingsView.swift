@@ -117,6 +117,18 @@ struct GeneralPane: View {
                     Toggle("", isOn: Binding(get: { state.launchAtLogin }, set: { state.setLaunchAtLogin($0) })).labelsHidden().toggleStyle(.switch)
                 }
             }
+            SectionTitle("Appearance", "How Tapwise looks.")
+            Card {
+                if GlassTheme.available {
+                    SettingRow("Liquid Glass theme", "Use Liquid Glass for buttons, the on-screen badge and floating panels.") {
+                        Toggle("", isOn: $state.glassTheme).labelsHidden().toggleStyle(.switch)
+                    }
+                } else {
+                    SettingRow("Liquid Glass theme", "Requires macOS 26.") {
+                        Toggle("", isOn: .constant(false)).labelsHidden().toggleStyle(.switch).disabled(true)
+                    }
+                }
+            }
             SectionTitle("Feedback", "How Tapwise lets you know it felt your tap.")
             Card {
                 VStack(spacing: 14) {

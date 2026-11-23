@@ -179,8 +179,22 @@ private struct ScanMenuView: View {
         }
         .padding(20)
         .frame(width: 440)
-        .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(.regularMaterial))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(.white.opacity(0.15)))
+        .modifier(ScanBackground(glass: AppState.shared.useGlass))
         .padding(10)
+    }
+}
+
+/// Material card, or Liquid Glass with the glass theme on.
+private struct ScanBackground: ViewModifier {
+    let glass: Bool
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 24, style: .continuous)
+        if glass {
+            content.glassSurface(true, in: shape)
+        } else {
+            content
+                .background(shape.fill(.regularMaterial))
+                .overlay(shape.strokeBorder(.white.opacity(0.15)))
+        }
     }
 }

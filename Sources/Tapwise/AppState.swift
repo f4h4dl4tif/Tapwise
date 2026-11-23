@@ -62,6 +62,10 @@ final class AppState: ObservableObject {
     @Published var iCloudSync: Bool { didSet { set(iCloudSync, "iCloudSync", sync: false); SyncManager.shared.syncSettingChanged() } }
     @Published var hasCalibrated: Bool { didSet { set(hasCalibrated, "hasCalibrated", sync: false) } }
     @Published var hasOnboarded: Bool { didSet { set(hasOnboarded, "hasOnboarded", sync: false) } }
+    /// Liquid Glass look for buttons and floating panels (macOS 26+). Off by default.
+    @Published var glassTheme: Bool { didSet { set(glassTheme, "glassTheme", sync: false) } }
+    /// The glass theme is on and this Mac can draw Liquid Glass.
+    var useGlass: Bool { glassTheme && GlassTheme.available }
 
     // Live status (not persisted)
     @Published var accessibilityGranted = AXIsProcessTrusted()
@@ -118,6 +122,7 @@ final class AppState: ObservableObject {
         iCloudSync = defaults.bool(forKey: "iCloudSync")
         hasCalibrated = defaults.bool(forKey: "hasCalibrated")
         hasOnboarded = defaults.bool(forKey: "hasOnboarded")
+        glassTheme = defaults.bool(forKey: "glassTheme")   // missing key → false
 
         var loaded: [Profile] = AppState.load("profiles") ?? Profile.defaults()
         if defaults.data(forKey: "profiles") == nil {

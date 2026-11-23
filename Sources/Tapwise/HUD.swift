@@ -65,13 +65,26 @@ private struct HUDView: View {
             }
         }
         .padding(.leading, 10).padding(.trailing, 20).padding(.vertical, 9)
-        .background(.regularMaterial, in: Capsule())
-        .overlay(Capsule().strokeBorder(.white.opacity(0.18)))
-        .shadow(color: .black.opacity(0.18), radius: 14, y: 6)
+        .modifier(HUDBackground(glass: AppState.shared.useGlass))
         .scaleEffect(appeared ? 1 : 0.82)
         .offset(y: appeared ? 0 : 8)
         .onAppear { withAnimation(.spring(response: 0.32, dampingFraction: 0.68)) { appeared = true } }
         .padding(20)
         .fixedSize()
+    }
+}
+
+/// Material capsule, or a Liquid Glass capsule with the glass theme on.
+private struct HUDBackground: ViewModifier {
+    let glass: Bool
+    func body(content: Content) -> some View {
+        if glass {
+            content.glassSurface(true, in: Capsule())
+        } else {
+            content
+                .background(.regularMaterial, in: Capsule())
+                .overlay(Capsule().strokeBorder(.white.opacity(0.18)))
+                .shadow(color: .black.opacity(0.18), radius: 14, y: 6)
+        }
     }
 }

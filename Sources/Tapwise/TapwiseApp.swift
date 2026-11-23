@@ -36,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let report = CompatibilityReport.run()
             DispatchQueue.main.async {
                 AppState.shared.compatibility = report
-                if report.status != .supported && ProcessInfo.processInfo.environment["TAPWISE_SNAPSHOT_DIR"] == nil {
+                if report.status != .supported && ProcessInfo.processInfo.environment["TAPWISE_SNAPSHOT_DIR"] == nil && !Self.isGlassSnapshot {
                     self.showCompatibilityAlert(report)
                 }
             }
@@ -55,6 +55,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             snapshotAll(to: dir)
             return
         }
+        #if DEBUG
+        if let i = CommandLine.arguments.firstIndex(of: "--glass-snapshot"), i + 1 < CommandLine.arguments.count {
+            GlassSnapshot.run(dir: CommandLine.arguments[i + 1], delegate: self)
+            return
+        }
+        #endif
 
         if !AppState.shared.hasOnboarded {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { self.openSettings(.welcome) }
@@ -154,6 +160,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         WidgetBridge.shared.update()
     }
+
+    #if DEBUG
+    var settingsWindowForSnapshot: NSWindow? { settingsWindow }
+    static var isGlassSnapshot: Bool { CommandLine.arguments.contains("--glass-snapshot") }
+    #else
+    static var isGlassSnapshot: Bool { false }
+    #endif
 
     func openSettings(_ pane: SettingsPane? = nil) {
         if let pane { navigation.pane = pane }
